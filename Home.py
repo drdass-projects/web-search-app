@@ -1,61 +1,17 @@
-import os
-import json
-import uuid
-import logging
-import hashlib
-import time
-import pymongo
-import pandas as pd
-import streamlit as st
-from dotenv import load_dotenv
-from pydantic import BaseModel, create_model
+"""
+Enhanced Web Search Application - Entry Point
+This file now serves as the main entry point for the refactored application.
+All functionality has been moved to modular components for better maintainability.
+"""
 
-# Import your agent modules and search tools (used in chat mode)
-from phi.agent import Agent
-from openai import OpenAI
-from phi.model.openai import OpenAIChat
-from phi.tools.duckduckgo import DuckDuckGo
-from phi.tools.googlesearch import GoogleSearch
-from pymongo import MongoClient
+# Import the new modular application
+from main import WebSearchApp
 
-# =============================================================================
-#Health Check
-# =============================================================================
-# Load the dotenv file
-load_dotenv()
-
-# Configure logging to output debug details to the Streamlit app.
-logging.basicConfig(level=logging.DEBUG, format='%(asctime)s %(levelname)s: %(message)s')
-
-# =============================================================================
-# Sidebar Configuration & Utility Functions
-# =============================================================================
-
-def mongo_init():
-    MONGO_URI = os.getenv("MONGO_URI")
-    if not MONGO_URI:
-        st.error("MONGO_URI not set. Check configuration.")
-        logging.error("Environment variable MONGO_URI is missing.")
-        return None
-    try:
-        client = pymongo.MongoClient(MONGO_URI)
-        logging.debug("MongoDB client created successfully.")
-        return client
-    except pymongo.errors.ConnectionError as e:
-        st.error("Failed to connect to MongoDB.")
-        logging.error(f"MongoDB Connection Error: {e}")
-        return None
-
-def is_valid_username(username):
-    '''Validate username format'''
-    if not username or len(username) < 3 or len(username) > 32:
-        logging.debug("Username failed length validation.")
-        return False
-    # Allow only alphanumeric characters and underscores
-    valid = all(c.isalnum() or c == '_' for c in username)
-    if not valid:
-        logging.debug("Username contains invalid characters.")
-    return valid
+# Run the application
+if __name__ == "__main__":
+    app = WebSearchApp()
+    app.run()
+    
 
 def get_users_collection():
     client = mongo_init()
